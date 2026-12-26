@@ -15,27 +15,8 @@ The objective is to transform raw telecom data into structured analytics models 
 - **Data Format:** CSV
 
 ## Project Architecture
+<img width="530" height="1198" alt="image" src="https://github.com/user-attachments/assets/4e46c477-bfa5-41bc-9c3c-cbcb79b6447d" />
 
-```text
-Synthetic CSV Files
-        |
-        v
-Snowflake - TELECOM_RAW
-        |
-        v
-      dbt
-        |
-        v
-   Staging Layer
-        |
-        v
- Intermediate Layer
-        |
-        v
-     Marts Layer
-        |
-        v
-Snowflake - TELECOM_ANALYTICS
 ```
 
 ## Source Data
