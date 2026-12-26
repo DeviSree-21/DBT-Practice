@@ -14,23 +14,31 @@ The objective is to transform raw telecom data into structured analytics models 
 - **Version Control:** Git & GitHub
 - **Data Format:** CSV
 
-## Project Architecture
-<img width="530" height="1198" alt="image" src="https://github.com/user-attachments/assets/4e46c477-bfa5-41bc-9c3c-cbcb79b6447d" />
 
+## Project Architecture
+
+```mermaid
+flowchart TD
+    A["CSV Files"]
+    B["Snowflake Raw"]
+    C["dbt Staging"]
+    D["dbt Intermediate"]
+    E["dbt Marts"]
+    F["Snowflake Analytics"]
+
+    A --> B --> C --> D --> E --> F
 ```
 
-## Source Data
+### Architecture Components
 
-The project uses six synthetic telecom datasets:
-
-| Dataset | Description |
+| Layer | Description |
 |---|---|
-| CUSTOMERS | Customer information |
-| PLANS | Telecom plan details |
-| RECHARGES | Customer recharge transactions |
-| USAGE | Data, call and SMS usage |
-| PAYMENTS | Payment transactions |
-| MNP_REQUESTS | Mobile number portability requests |
+| Source | Six synthetic telecom CSV files |
+| Raw | DBT_PRACTICE.TELECOM_RAW |
+| Staging | 6 models – data preparation |
+| Intermediate | 4 models – table joins |
+| Marts | 6 models – 2 dimensions and 4 facts |
+| Analytics | DBT_PRACTICE.TELECOM_ANALYTICS |
 
 ## Snowflake Implementation
 
