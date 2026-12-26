@@ -1,0 +1,4 @@
+SELECT *
+FROM {{ ref('stg_mnp_requests') }}
+WHERE REQUEST_STATUS = 'COMPLETED'
+  AND COMPLETION_DATE IS NULL

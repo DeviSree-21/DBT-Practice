@@ -1,0 +1,508 @@
+version: 2
+
+models:
+  - name: stg_customers
+    description: "Staging model for telecom customer data."
+    columns:
+      - name: CUSTOMER_ID
+        description: "Unique identifier for each customer."
+        data_tests:
+          - unique
+          - not_null
+      - name: STATUS
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - ACTIVE
+                  - INACTIVE
+      - name: CUSTOMER_NAME
+        description: "Name of the telecom customer."
+
+      - name: CIRCLE
+        description: "Telecom service region of the customer."
+
+      - name: CUSTOMER_TYPE
+        description: "Type of customer account."
+
+      - name: REGISTRATION_DATE
+        description: "Date when the customer registered."
+
+      - name: STATUS
+        description: "Current status of the customer account."
+  - name: stg_plans
+    description: "Staging model containing telecom recharge plan details."
+
+    columns:
+      - name: PLAN_ID
+        description: "Unique identifier for each recharge plan."
+        data_tests:
+          - unique
+          - not_null
+      - name: PLAN_TYPE
+        description: "Category of plan such as PREPAID or POSTPAID."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - POSTPAID
+                  - PREPAID
+      - name: PLAN_NAME
+        description: "Name of the recharge plan."
+      - name: VALIDITY_DAYS
+        description: "Number of days the plan remains valid."
+
+      - name: DATA_LIMIT_GB
+        description: "Maximum data allowance provided by the plan in GB."
+
+      - name: PLAN_AMOUNT
+        description: "Price of the recharge plan."
+
+  - name: stg_recharges
+    description: "Staging model containing customer recharge transaction details."
+    
+    columns:
+      - name: RECHARGE_ID
+        description: "Unique identifier for each recharge transaction."
+        data_tests:
+          - unique
+          - not_null
+      - name: RECHARGE_STATUS
+        description: "Current status of the recharge transaction."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - FAILED
+                  - SUCCESS
+      - name: CUSTOMER_ID
+        description: "Identifier of the customer who performed the recharge."
+
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: CUSTOMER_ID
+
+      - name: PLAN_ID
+        description: "Identifier of the selected recharge plan."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_plans')
+                field: PLAN_ID
+      
+      - name: RECHARGE_DATE
+        description: "Date on which the recharge transaction occurred."
+
+      - name: RECHARGE_AMOUNT
+        description: "Amount paid for the recharge."
+
+  - name: stg_payments
+    description: "Staging model containing telecom customer payment details."
+
+    columns:
+      - name: PAYMENT_ID
+        description: "Unique identifier for each payment transaction."
+        data_tests:
+          - unique
+          - not_null
+
+      - name: CUSTOMER_ID
+        description: "Identifier of the customer who made the payment."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: CUSTOMER_ID
+
+      - name: RECHARGE_ID
+        description: "Identifier of the recharge associated with the payment."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_recharges')
+                field: RECHARGE_ID
+      - name: PAYMENT_STATUS
+        description: "Current status of the payment transaction." 
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - FAILED
+                  - PENDING
+                  - SUCCESS
+      - name: PAYMENT_METHOD
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - CARD
+                  - NETBANKING
+                  - UPI
+                  - WALLET
+
+      - name: PAYMENT_DATE
+        description: "Date when the payment was made."
+
+      - name: PAYMENT_AMOUNT
+        description: "Amount paid by the customer."
+
+      - name: PAYMENT_METHOD
+        description: "Payment method used for the transaction."
+
+  - name: stg_usage
+    description: "Staging model containing telecom customer usage details."
+    columns:
+      - name: USAGE_ID
+        description: "Unique identifier for each usage record."
+        data_tests:
+          - unique
+          - not_null
+
+      - name: CUSTOMER_ID
+        description: "Identifier of the customer associated with the usage."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: CUSTOMER_ID
+
+      - name: USAGE_DATE
+        description: "Date on which the customer used telecom services."
+
+      - name: DATA_USED_GB
+        description: "Amount of mobile data consumed in gigabytes."
+
+      - name: CALL_MINUTES
+        description: "Total call duration in minutes."
+
+      - name: SMS_COUNT
+        description: "Total number of SMS messages sent."
+
+      
+  - name: stg_mnp_requests
+    description: "Staging model containing telecom mobile number portability request details."
+    columns:
+      - name: MNP_REQUEST_ID
+        description: "Unique identifier for each MNP request."
+        data_tests:
+          - unique
+          - not_null
+
+      - name: CUSTOMER_ID
+        description: "Identifier of the customer who requested number portability."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: CUSTOMER_ID
+
+      - name: REQUEST_STATUS
+        description: "Current status of the porting request."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - CANCELLED
+                  - COMPLETED
+                  - PENDING
+                  - REJECTED
+
+      - name: PORTING_TYPE
+        description: "Category of the mobile number portability request."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - OPERATOR_CHANGE
+                  - PREPAID_TO_POSTPAID
+
+      - name: REQUEST_DATE
+        description: "Date when the porting request was submitted."
+
+      - name: DONOR_OPERATOR
+        description: "Current telecom operator from which the customer is porting."
+
+      - name: RECIPIENT_OPERATOR
+        description: "New telecom operator to which the customer is porting."
+
+      - name: COMPLETION_DATE
+        description: "Date when the porting request was completed."
+
+  - name: int_recharge_customer
+    description: "Intermediate model combining recharge transactions with customer details."
+
+    columns:
+      - name: RECHARGE_ID
+        description: "Unique identifier for the recharge transaction."
+
+      - name: CUSTOMER_ID
+        description: "Identifier of the customer who performed the recharge."
+
+      - name: CUSTOMER_NAME
+        description: "Name of the customer."
+
+      - name: PLAN_ID
+        description: "Identifier of the selected recharge plan."
+
+      - name: RECHARGE_DATE
+        description: "Date of the recharge transaction."
+
+      - name: RECHARGE_AMOUNT
+        description: "Amount paid for the recharge."
+
+      - name: RECHARGE_STATUS
+        description: "Status of the recharge transaction."
+
+  - name: int_recharge_plan
+    description: "Intermediate model combining recharge transactions with plan details."
+
+    columns:
+      - name: RECHARGE_ID
+        description: "Unique identifier for the recharge transaction."
+
+      - name: CUSTOMER_ID
+        description: "Identifier of the customer."
+
+      - name: PLAN_ID
+        description: "Identifier of the selected recharge plan."
+
+      - name: PLAN_NAME
+        description: "Name of the recharge plan."
+
+      - name: PLAN_TYPE
+        description: "Category of the recharge plan."
+
+      - name: VALIDITY_DAYS
+        description: "Number of days the plan remains valid."
+
+      - name: DATA_LIMIT_GB
+        description: "Maximum data allowance in gigabytes."
+
+      - name: RECHARGE_DATE
+        description: "Date of the recharge transaction."
+
+      - name: RECHARGE_AMOUNT
+        description: "Amount paid for the recharge."
+
+      - name: RECHARGE_STATUS
+        description: "Status of the recharge transaction."
+
+  - name: int_payment_details
+    description: "Intermediate model combining payment, recharge, and customer details."
+
+    columns:
+      - name: PAYMENT_ID
+        description: "Unique identifier for the payment transaction."
+
+      - name: CUSTOMER_ID
+        description: "Identifier of the customer who made the payment."
+
+      - name: CUSTOMER_NAME
+        description: "Name of the customer."
+
+      - name: RECHARGE_ID
+        description: "Identifier of the associated recharge."
+
+      - name: RECHARGE_DATE
+        description: "Date of the associated recharge."
+
+      - name: PLAN_ID
+        description: "Identifier of the recharge plan."
+
+      - name: PAYMENT_DATE
+        description: "Date when the payment was made."
+
+      - name: PAYMENT_AMOUNT
+        description: "Amount paid by the customer."
+
+      - name: PAYMENT_METHOD
+        description: "Payment method used for the transaction."
+
+      - name: PAYMENT_STATUS
+        description: "Current status of the payment."
+
+  - name: int_mnp_customer
+    description: "Intermediate model combining MNP requests with customer information."
+
+    columns:
+      - name: MNP_REQUEST_ID
+        description: "Unique identifier for the MNP request."
+
+      - name: CUSTOMER_ID
+        description: "Identifier of the customer who requested porting."
+
+      - name: CUSTOMER_NAME
+        description: "Name of the customer."
+
+      - name: CIRCLE
+        description: "Telecom service region of the customer."
+
+      - name: CUSTOMER_TYPE
+        description: "Type of customer account."
+
+      - name: REQUEST_DATE
+        description: "Date when the porting request was submitted."
+
+      - name: DONOR_OPERATOR
+        description: "Current telecom operator."
+
+      - name: RECIPIENT_OPERATOR
+        description: "New telecom operator."
+
+      - name: PORTING_TYPE
+        description: "Category of the porting request."
+
+      - name: REQUEST_STATUS
+        description: "Current status of the MNP request."
+
+      - name: COMPLETION_DATE
+        description: "Date when the porting request was completed."
+
+  - name: dim_customers
+    description: "Customer dimension containing customer profile and account information."
+
+    columns:
+      - name: CUSTOMER_ID
+        description: "Unique identifier for each customer."
+
+      - name: CUSTOMER_NAME
+        description: "Name of the telecom customer."
+
+      - name: CIRCLE
+        description: "Telecom service region of the customer."
+
+      - name: CUSTOMER_TYPE
+        description: "Type of customer account."
+
+      - name: REGISTRATION_DATE
+        description: "Date when the customer registered."
+
+      - name: STATUS
+        description: "Current status of the customer account."
+
+  - name: dim_plans
+    description: "Plan dimension containing telecom recharge plan details."
+
+    columns:
+      - name: PLAN_ID
+        description: "Unique identifier for each recharge plan."
+
+      - name: PLAN_NAME
+        description: "Name of the recharge plan."
+
+      - name: PLAN_TYPE
+        description: "Category of the plan, such as prepaid or postpaid."
+
+      - name: VALIDITY_DAYS
+        description: "Number of days the plan remains valid."
+
+      - name: DATA_LIMIT_GB
+        description: "Maximum data allowance in gigabytes."
+
+      - name: PLAN_AMOUNT
+        description: "Price of the recharge plan."
+
+  - name: fct_recharges
+    description: "Fact table containing customer recharge transactions and measurable recharge details."
+
+    columns:
+      - name: RECHARGE_ID
+        description: "Unique identifier for each recharge transaction."
+
+      - name: CUSTOMER_ID
+        description: "Identifier of the customer who performed the recharge."
+
+      - name: PLAN_ID
+        description: "Identifier of the selected recharge plan."
+
+      - name: RECHARGE_DATE
+        description: "Date when the recharge transaction occurred."
+
+      - name: RECHARGE_AMOUNT
+        description: "Amount paid for the recharge."
+
+      - name: RECHARGE_STATUS
+        description: "Status of the recharge transaction."
+
+  - name: fct_payments
+    description: "Fact table containing customer payment transactions and payment details."
+
+    columns:
+      - name: PAYMENT_ID
+        description: "Unique identifier for each payment transaction."
+
+      - name: CUSTOMER_ID
+        description: "Identifier of the customer who made the payment."
+
+      - name: RECHARGE_ID
+        description: "Identifier of the associated recharge transaction."
+
+      - name: PAYMENT_DATE
+        description: "Date when the payment was made."
+
+      - name: PAYMENT_AMOUNT
+        description: "Amount paid by the customer."
+
+      - name: PAYMENT_METHOD
+        description: "Payment method used for the transaction."
+
+      - name: PAYMENT_STATUS
+        description: "Current status of the payment transaction."
+
+  - name: fct_usage
+    description: "Fact table containing customer mobile data, call, and SMS usage details."
+
+    columns:
+      - name: USAGE_ID
+        description: "Unique identifier for each usage record."
+
+      - name: CUSTOMER_ID
+        description: "Identifier of the customer."
+
+      - name: USAGE_DATE
+        description: "Date when the usage occurred."
+
+      - name: DATA_USED_GB
+        description: "Mobile data consumed in gigabytes."
+
+      - name: CALL_MINUTES
+        description: "Total call duration in minutes."
+
+      - name: SMS_COUNT
+        description: "Total number of SMS messages."
+
+  - name: fct_mnp_requests
+    description: "Fact table containing customer mobile number portability transactions."
+
+    columns:
+      - name: MNP_REQUEST_ID
+        description: "Unique identifier for each MNP request."
+
+      - name: CUSTOMER_ID
+        description: "Identifier of the customer who requested porting."
+
+      - name: REQUEST_DATE
+        description: "Date when the porting request was submitted."
+
+      - name: DONOR_OPERATOR
+        description: "Current telecom operator from which the customer is porting."
+
+      - name: RECIPIENT_OPERATOR
+        description: "New telecom operator to which the customer is porting."
+
+      - name: PORTING_TYPE
+        description: "Category of the mobile number portability request."
+
+      - name: REQUEST_STATUS
+        description: "Current status of the porting request."
+
+      - name: COMPLETION_DATE
+        description: "Date when the porting request was completed."

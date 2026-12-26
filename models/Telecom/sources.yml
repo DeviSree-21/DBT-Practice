@@ -1,0 +1,14 @@
+version: 2
+
+sources:
+
+  - name: telecom_raw
+    database: DBT_PRACTICE
+    schema: TELECOM_RAW
+    tables:
+      - name: CUSTOMERS
+      - name: PLANS
+      - name: RECHARGES
+      - name: USAGE
+      - name: PAYMENTS
+      - name: MNP_REQUESTS

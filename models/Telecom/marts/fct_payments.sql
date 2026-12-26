@@ -1,0 +1,9 @@
+SELECT
+    PAYMENT_ID,
+    CUSTOMER_ID,
+    RECHARGE_ID,
+    PAYMENT_DATE,
+    PAYMENT_AMOUNT,
+    PAYMENT_METHOD,
+    PAYMENT_STATUS
+FROM {{ ref('stg_payments') }}

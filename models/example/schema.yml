@@ -1,0 +1,41 @@
+version: 2
+
+models:
+    - name: my_first_dbt_model
+      description: "A starter dbt model"
+      columns:
+          - name: id
+            description: "The primary key for this table"
+            tests:
+                - unique
+                - not_null
+
+    - name: my_second_dbt_model
+      description: "A starter dbt model"
+      columns:
+          - name: id
+            description: "The primary key for this table"
+            tests:
+                - unique
+                - not_null
+
+    - name: employees
+      description: "Employee information"
+      columns:
+          - name: employee_id
+            tests:
+                - unique
+                - not_null
+
+          - name: department_id
+            tests:
+                - relationships:
+                    arguments:
+                        to: "{{ source('raw_data', 'DEPARTMENTS') }}"
+                        field: department_id
+
+          - name: department
+            tests:
+                - accepted_values:
+                    arguments:
+                        values: ['IT', 'HR', 'Finance']
